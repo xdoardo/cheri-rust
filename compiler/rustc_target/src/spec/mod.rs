@@ -1380,6 +1380,7 @@ supported_targets! {
     ("aarch64-linux-android", aarch64_linux_android),
     ("riscv64-linux-android", riscv64_linux_android),
 
+    ("aarch64-unknown-freebsd-purecap", aarch64_unknown_freebsd_purecap),
     ("aarch64-unknown-freebsd", aarch64_unknown_freebsd),
     ("armv6-unknown-freebsd", armv6_unknown_freebsd),
     ("armv7-unknown-freebsd", armv7_unknown_freebsd),
@@ -1956,6 +1957,7 @@ crate::target_spec_enum! {
         Llvm = "llvm",
         MacAbi = "macabi",
         Pauthtest = "pauthtest",
+        Purecap = "purecap",
         Sim = "sim",
         SoftFloat = "softfloat",
         Spe = "spe",
@@ -1999,6 +2001,7 @@ crate::target_spec_enum! {
         ElfV2 = "elfv2",
         // AArch64
         Pauthtest = "pauthtest",
+        Purecap = "purecap",
 
         Unspecified = "",
     }

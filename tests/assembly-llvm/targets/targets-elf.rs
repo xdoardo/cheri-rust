@@ -34,6 +34,9 @@
 //@ revisions: aarch64_unknown_freebsd
 //@ [aarch64_unknown_freebsd] compile-flags: --target aarch64-unknown-freebsd
 //@ [aarch64_unknown_freebsd] needs-llvm-components: aarch64
+//@ revisions: aarch64_unknown_freebsd_purecap
+//@ [aarch64_unknown_freebsd_purecap] compile-flags: --target aarch64-unknown-freebsd-purecap
+//@ [aarch64_unknown_freebsd_purecap] needs-llvm-components: aarch64
 //@ revisions: aarch64_unknown_fuchsia
 //@ [aarch64_unknown_fuchsia] compile-flags: --target aarch64-unknown-fuchsia
 //@ [aarch64_unknown_fuchsia] needs-llvm-components: aarch64
