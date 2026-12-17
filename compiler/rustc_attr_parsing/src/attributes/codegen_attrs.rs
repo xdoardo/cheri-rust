@@ -12,7 +12,7 @@ use crate::attributes::AttributeSafety;
 use crate::context::FinalizeCheckFn;
 use crate::diagnostics::{
     CHERIoTCapImportPermissionsDuplicateSymbol, CHERIoTCapImportPermissionsUnknownSymbols,
-    CheriotCapImportMissingParameter, EmptyExportName, EmptySection,
+    CheriotCapImportMissingParameter, CheriotCompartmentEmptyName, EmptyExportName, EmptySection,
     NakedFunctionIncompatibleAttribute, NullOnExport, NullOnObjcClass, NullOnObjcSelector,
     NullOnSection, ObjcClassExpectedStringLiteral, ObjcSelectorExpectedStringLiteral,
     SanitizeInvalidStatic, TargetFeatureOnLangItem, TrackCallerOnLangItem,
@@ -1109,5 +1109,29 @@ impl CheriotCapImportParser {
             permissions_span,
             attr_span: cx.attr_span,
         }))
+    }
+}
+
+pub(crate) struct CheriotCompartmentParser;
+
+impl SingleAttributeParser for CheriotCompartmentParser {
+    const PATH: &[Symbol] = &[sym::cheriot_compartment];
+
+    const STABILITY: AttributeStability = unstable!(cheriot_attributes);
+
+    const ALLOWED_TARGETS: AllowedTargets<'_> =
+        AllowedTargets::AllowList(&[Allow(Target::ForeignFn)]);
+
+    const TEMPLATE: AttributeTemplate = template!(NameValueStr: "name");
+
+    fn convert(cx: &mut AcceptContext<'_, '_>, args: &ArgParser) -> Option<AttributeKind> {
+        let name_value = cx.expect_name_value(args, cx.attr_span, None)?;
+        let name = cx.expect_string_literal(name_value)?;
+        if name.is_empty() {
+            cx.emit_err(CheriotCompartmentEmptyName { attr_span: cx.attr_span });
+            return None;
+        }
+
+        Some(AttributeKind::CheriotCompartment { compartment_name: name, attr_span: cx.attr_span })
     }
 }

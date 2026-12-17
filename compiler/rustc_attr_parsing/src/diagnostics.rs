@@ -2284,3 +2284,10 @@ pub(crate) struct UnknownLintHelper {
     pub span: Span,
     pub unknown: Symbol,
 }
+
+#[derive(Diagnostic)]
+#[diag("the compartment name in `#[cheriot_compartment = \"...\"] cannot be empty")]
+pub(crate) struct CheriotCompartmentEmptyName {
+    #[primary_span]
+    pub attr_span: Span,
+}

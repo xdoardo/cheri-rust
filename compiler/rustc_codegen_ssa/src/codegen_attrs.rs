@@ -298,6 +298,9 @@ fn process_builtin_attrs(
             AttributeKind::InstrumentFn(instrument_fn) => {
                 codegen_fn_attrs.instrument_fn = Some(*instrument_fn);
             }
+            AttributeKind::CheriotCompartment { compartment_name, .. } => {
+                codegen_fn_attrs.cheriot_compartment = Some(*compartment_name)
+            }
             _ => {}
         }
     }

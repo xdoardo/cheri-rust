@@ -896,6 +896,12 @@ pub enum AttributeKind {
     /// Represents `#[cheriot_mmio]` or `#[cheriot_shared_object]`
     CheriotCapImport(CheriotCapImportAttr),
 
+    /// Represents `#[cheriot_compartment = ...]`.
+    CheriotCompartment {
+        compartment_name: Symbol,
+        attr_span: Span,
+    },
+
     /// Represents `#[cold]`.
     Cold,
 

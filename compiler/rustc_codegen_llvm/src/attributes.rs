@@ -715,6 +715,18 @@ pub(crate) fn llfn_attrs_from_instance<'ll, 'tcx>(
         }
     }
 
+    if sess.target.is_like_cheri {
+        if let Some(cheriot_compartment) = codegen_fn_attrs.cheriot_compartment {
+            to_add.push(llvm::CreateAttrStringValue(
+                cx.llcx,
+                "cheri-compartment",
+                cheriot_compartment.as_str(),
+            ));
+
+            to_add.push(llvm::CreateAttrStringValue(cx.llcx, "interrupt-state", "enabled"));
+        }
+    }
+
     to_add.extend(target_features_attr(cx, tcx, function_features));
 
     attributes::apply_to_llfn(llfn, Function, &to_add);

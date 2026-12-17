@@ -921,6 +921,19 @@ pub(crate) struct MultipleCHERIoTCapImportAttributes {
 }
 
 #[derive(Diagnostic)]
+#[diag("incompatible ABI for compartment entry-point declaration")]
+#[help(
+    "compartment calls can use either the `Rust`, `C`, `CHERIoTCompartmentCall` or `CHERIoTCompartmentCallee` ABI"
+)]
+pub(crate) struct CHERIoTCompartmentEntrypointDeclaredWithIncompatibleABI {
+    #[primary_span]
+    pub invalid_abi_span: Span,
+
+    #[label("use of #[cheri_compartment] here")]
+    pub attr_span: Span,
+}
+
+#[derive(Diagnostic)]
 #[diag("extern mutable statics are incompatible with the `linkage` attribute")]
 #[note(
     "the `linkage` attribute on extern statics generates a symbol that contains the address of \

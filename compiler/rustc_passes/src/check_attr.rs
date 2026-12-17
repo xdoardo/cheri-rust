@@ -219,6 +219,9 @@ impl<'tcx> CheckAttrVisitor<'tcx> {
             }
             AttributeKind::LintCheck(lints) => self.check_lint_check(hir_id, lints),
 
+            AttributeKind::CheriotCompartment { attr_span, .. } => {
+                self.check_cheriot_compartment(hir_id, attr, *attr_span)
+            }
             AttributeKind::CheriotCapImport(CheriotCapImportAttr {
                 import_kind: CheriotCapImportKind::MMIO,
                 attr_span,
@@ -1480,6 +1483,42 @@ impl<'tcx> CheckAttrVisitor<'tcx> {
                     );
                 }
             }
+        }
+    }
+
+    fn check_cheriot_compartment(&self, hir_id: HirId, _attr: &AttributeKind, attr_span: Span) {
+        use rustc_abi::ExternAbi;
+
+        if !self.tcx.sess.target.is_like_cheri {
+            self.dcx().emit_err(diagnostics::NotCHERIoTTarget {
+                span: attr_span,
+                attr: &sym::cheriot_compartment.to_string(),
+            });
+        }
+
+        let check_abi = |abi: rustc_abi::ExternAbi, abi_span: Span, attr_span: Span| {
+            if !matches!(
+                abi,
+                ExternAbi::Rust
+                    | ExternAbi::CHERIoTCompartmentCall
+                    | ExternAbi::CHERIoTCompartmentCallee
+                    | ExternAbi::C { .. }
+            ) {
+                self.dcx().emit_err(
+                    diagnostics::CHERIoTCompartmentEntrypointDeclaredWithIncompatibleABI {
+                        invalid_abi_span: abi_span,
+                        attr_span,
+                    },
+                );
+            }
+        };
+
+        if let Node::ForeignItem(ForeignItem {
+            kind: rustc_hir::ForeignItemKind::Fn(func, _, _),
+            ..
+        }) = self.tcx.hir_node(hir_id)
+        {
+            check_abi(func.header.abi, func.span, attr_span)
         }
     }
 }
