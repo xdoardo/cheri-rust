@@ -2853,6 +2853,23 @@ rustc_queries! {
         desc { "calculating all fake doc items" }
     }
 
+    /// Whether the given [`DefId`] names a cheriot-compartment entry-point.
+    query is_cheriot_compartment_entrypoint(key: DefId) -> bool {
+        desc { "calculating whether a def-id names a cheriot-compartment entry-point" }
+        separate_provide_extern
+    }
+
+    /// Return the `cheriot_compartment` of the given crate.
+    query cheriot_compartment_of_crate(_: CrateNum) -> Option<Symbol> {
+        desc { "getting a crate's cheriot_compartment" }
+        separate_provide_extern
+    }
+
+    /// Return the `cheriot_compartment` of the given [`Instance`].
+    query cheriot_compartment_of_instance(_: ty::Instance<'tcx>) -> Option<Symbol> {
+        desc { "getting an instance's cheriot_compartment" }
+    }
+
     //-----------------------------------------------------------------------------
     // "Non-queries" are special dep kinds that are not queries.
     //-----------------------------------------------------------------------------

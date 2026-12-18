@@ -546,35 +546,26 @@ fn fn_abi_new_uncached<'tcx>(
 
     // CHERI-specific: adjust the CC for cross-compartment calls
     if let Some(fn_instance) = instance
-        && tcx.sess.target.is_like_cheri
+        && tcx.sess.target.os == rustc_target::spec::Os::CHERIoTRTOS
     {
-        let fn_def_id = fn_instance.def_id();
+        if let Some(fn_instance_compartment) = tcx.cheriot_compartment_of_instance(fn_instance) {
+            let maybe_crate_compartment =
+                tcx.cheriot_compartment_of_crate(rustc_hir::def_id::LOCAL_CRATE);
 
-        // Check if there is a crate-wide attribute that specifies the compartment for the current crate.
-
-        // let maybe_crate_compartment = tcx.sess.cheriot_compartment; /* In the future.. */
-        let maybe_crate_compartment = None;
-        let maybe_function_compartment = tcx.codegen_fn_attrs(fn_def_id).cheriot_compartment;
-
-        match (maybe_function_compartment, maybe_crate_compartment) {
-            (None, Some(_)) => {
-                // If we are here the function must not be local, otherwise the function should have the same
-                // compartment attribute as the crate.
-                //
-                // If the function is not local, do nothing and use the "normal" CC.
-                assert!(!fn_def_id.is_local())
-            }
-            (Some(_), None) => {
-                conv = rustc_abi::CanonAbi::CHERIoT(rustc_abi::CHERIoTCall::CompartmentCall);
-            }
-            (Some(fn_c), Some(k_c)) => {
-                if fn_c == k_c {
-                    conv = rustc_abi::CanonAbi::CHERIoT(rustc_abi::CHERIoTCall::CompartmentCallee);
-                } else {
+            match maybe_crate_compartment {
+                None => {
                     conv = rustc_abi::CanonAbi::CHERIoT(rustc_abi::CHERIoTCall::CompartmentCall);
                 }
+                Some(krate_compartment) => {
+                    if fn_instance_compartment == krate_compartment {
+                        conv =
+                            rustc_abi::CanonAbi::CHERIoT(rustc_abi::CHERIoTCall::CompartmentCallee);
+                    } else {
+                        conv =
+                            rustc_abi::CanonAbi::CHERIoT(rustc_abi::CHERIoTCall::CompartmentCall);
+                    }
+                }
             }
-            (None, None) => {}
         }
     }
     let mut inputs = sig.inputs();

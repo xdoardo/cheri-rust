@@ -810,6 +810,7 @@ impl MetadataBlob {
                         "required_panic_strategy {:?} panic_in_drop_strategy {:?}",
                         root.required_panic_strategy, root.panic_in_drop_strategy
                     )?;
+                    writeln!(out, "cheriot_compartment {:?}", root.cheriot_compartment)?;
                     writeln!(
                         out,
                         "has_global_allocator {} has_alloc_error_handler {} has_panic_handler {} has_default_lib_allocator {}",

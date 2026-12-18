@@ -331,6 +331,7 @@ provide! { tcx, def_id, other, cdata,
     attrs_for_def => { tcx.arena.alloc_from_iter(cdata.get_item_attrs(tcx, def_id.index)) }
     is_mir_available => { cdata.is_item_mir_available(def_id.index) }
     cross_crate_inlinable => { table_direct }
+    is_cheriot_compartment_entrypoint => { table_direct }
 
     dylib_dependency_formats => { cdata.get_dylib_dependency_formats(tcx) }
     is_private_dep => { cdata.private_dep }
@@ -431,6 +432,7 @@ provide! { tcx, def_id, other, cdata,
     anon_const_kind => { table }
     const_of_item => { table }
     args_known_to_outlive_alias_params => { table }
+    cheriot_compartment_of_crate => { cdata.root.cheriot_compartment }
 }
 
 pub(in crate::rmeta) fn provide(providers: &mut Providers) {
@@ -620,6 +622,18 @@ pub(in crate::rmeta) fn provide(providers: &mut Providers) {
                     .filter(|k| tcx.crate_name(**k) == name && **k != c)
                     .map(|c| *c),
             )
+        },
+        cheriot_compartment_of_crate: |tcx, LocalCrate| {
+            if tcx.sess.target.os == rustc_target::spec::Os::CHERIoTRTOS {
+                tcx.sess
+                    .opts
+                    .unstable_opts
+                    .cheriot_compartment
+                    .as_ref()
+                    .map(|v| rustc_span::Symbol::intern(v))
+            } else {
+                None
+            }
         },
         ..providers.queries
     };

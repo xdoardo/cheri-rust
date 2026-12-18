@@ -332,6 +332,8 @@ pub(crate) struct CrateRoot {
     symbol_mangling_version: SymbolManglingVersion,
 
     specialization_enabled_in: bool,
+
+    cheriot_compartment: Option<Symbol>,
 }
 
 /// A separate struct for extra metadata that must be encoded *after*
@@ -648,6 +650,7 @@ define_tables! {
     module_children_reexports: Table<LazyArray<ModChild>>,
     ambig_module_children: Table<LazyArray<AmbigModChild>>,
     cross_crate_inlinable: Table<bool>,
+    is_cheriot_compartment_entrypoint: Table<bool>,
     asyncness: Table<ty::Asyncness>,
     constness: Table<hir::Constness>,
     safety: Table<hir::Safety>,

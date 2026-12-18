@@ -829,6 +829,7 @@ impl<'a, 'tcx> EncodeContext<'a, 'tcx> {
                 expn_hashes,
                 def_path_hash_map,
                 specialization_enabled_in: tcx.specialization_enabled_in(LOCAL_CRATE),
+                cheriot_compartment: tcx.cheriot_compartment_of_crate(LOCAL_CRATE),
             })
         });
 
@@ -1581,6 +1582,10 @@ impl<'a, 'tcx> EncodeContext<'a, 'tcx> {
                 let asyncness = tcx.asyncness(def_id);
                 self.table_writer().asyncness(local_id, asyncness);
                 self.table_writer().fn_arg_idents(local_id, tcx.fn_arg_idents(def_id));
+                self.table_writer().is_cheriot_compartment_entrypoint(
+                    local_id,
+                    tcx.is_cheriot_compartment_entrypoint(def_id),
+                );
             }
             self.table_writer().intrinsic(local_id, tcx.intrinsic(def_id));
             if let DefKind::TyParam | DefKind::Trait = def_kind {

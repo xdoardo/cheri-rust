@@ -15,10 +15,10 @@ use rustc_middle::middle::exported_symbols::{
 };
 use rustc_middle::query::LocalCrate;
 use rustc_middle::ty::{
-    self, GenericArgKind, GenericArgs, Instance, ShimKind, SymbolName, Ty, TyCtxt,
+    self, GenericArgKind, GenericArgs, Instance, InstanceKind, ShimKind, SymbolName, Ty, TyCtxt,
 };
 use rustc_middle::util::Providers;
-use rustc_span::{Span, bug};
+use rustc_span::{Span, Symbol, bug};
 use rustc_structures::CrateType;
 use rustc_symbol_mangling::{is_offload_kernel, mangle_internal_symbol};
 use rustc_target::spec::{Arch, Os, TlsModel};
@@ -594,6 +594,62 @@ fn is_unreachable_local_definition_provider(tcx: TyCtxt<'_>, def_id: LocalDefId)
     !tcx.reachable_set(()).contains(&def_id)
 }
 
+fn is_cheriot_compartment_entrypoint_provider<'tcx>(tcx: TyCtxt<'tcx>, def_id: LocalDefId) -> bool {
+    if tcx.sess.target.os != rustc_target::spec::Os::CHERIoTRTOS
+        || tcx.cheriot_compartment_of_crate(LOCAL_CRATE).is_none()
+    {
+        return false;
+    }
+
+    if !matches!(tcx.def_kind(def_id), DefKind::Fn | DefKind::AssocFn)
+        || tcx.is_foreign_item(def_id)
+    {
+        return false;
+    }
+
+    if tcx.generics_of(def_id).requires_monomorphization(tcx) {
+        return false;
+    }
+
+    use rustc_attr_ir::InlineAttr;
+
+    if matches!(
+        tcx.codegen_fn_attrs(def_id).inline,
+        InlineAttr::Hint | InlineAttr::Always | InlineAttr::Force { .. }
+    ) {
+        return false;
+    }
+
+    tcx.effective_visibilities(()).is_exported(def_id)
+}
+
+fn cheriot_compartment_of_instance_provider<'tcx>(
+    tcx: TyCtxt<'tcx>,
+    instance: Instance<'tcx>,
+) -> Option<Symbol> {
+    if tcx.sess.target.os != Os::CHERIoTRTOS {
+        return None;
+    }
+
+    let InstanceKind::Item(def_id) = instance.def else {
+        return None;
+    };
+
+    if !matches!(tcx.def_kind(def_id), DefKind::Fn | DefKind::AssocFn) {
+        return None;
+    }
+
+    if tcx.is_foreign_item(def_id) {
+        return tcx.codegen_fn_attrs(def_id).cheriot_compartment;
+    }
+
+    if tcx.is_cheriot_compartment_entrypoint(def_id) {
+        return tcx.cheriot_compartment_of_crate(def_id.krate);
+    }
+
+    None
+}
+
 pub(crate) fn provide(providers: &mut Providers) {
     providers.queries.reachable_non_generics = reachable_non_generics_provider;
     providers.queries.is_reachable_non_generic = is_reachable_non_generic_provider_local;
@@ -604,6 +660,9 @@ pub(crate) fn provide(providers: &mut Providers) {
     providers.queries.upstream_drop_glue_for = upstream_drop_glue_for_provider;
     providers.queries.upstream_async_drop_glue_for = upstream_async_drop_glue_for_provider;
     providers.queries.wasm_import_module_map = wasm_import_module_map;
+    providers.queries.cheriot_compartment_of_instance = cheriot_compartment_of_instance_provider;
+    providers.queries.is_cheriot_compartment_entrypoint =
+        is_cheriot_compartment_entrypoint_provider;
     providers.extern_queries.is_reachable_non_generic = is_reachable_non_generic_provider_extern;
     providers.extern_queries.upstream_monomorphizations_for =
         upstream_monomorphizations_for_provider;

@@ -888,6 +888,7 @@ mod desc {
     pub(crate) const parse_cfguard: &str =
         "either a boolean (`yes`, `no`, `on`, `off`, etc), `checks`, or `nochecks`";
     pub(crate) const parse_cfprotection: &str = "`none`|`no`|`n` (default), `branch`, `return`, or `full`|`yes`|`y` (equivalent to `branch` and `return`)";
+    pub(crate) const parse_cheriot_compartment: &str = "a non-empty string";
     pub(crate) const parse_debuginfo: &str = "either an integer (0, 1, 2), `none`, `line-directives-only`, `line-tables-only`, `limited`, or `full`";
     pub(crate) const parse_debuginfo_compression: &str = "one of `none`, `zlib`, or `zstd`";
     pub(crate) const parse_mir_strip_debuginfo: &str =
@@ -1423,6 +1424,16 @@ pub mod parse {
             Some(_) => return false,
         };
         true
+    }
+
+    pub(crate) fn parse_cheriot_compartment(slot: &mut Option<String>, v: Option<&str>) -> bool {
+        match v {
+            Some(v) if !v.is_empty() => {
+                *slot = Some(v.to_string());
+                true
+            }
+            _ => false,
+        }
     }
 
     pub(crate) fn parse_cfprotection(slot: &mut CFProtection, v: Option<&str>) -> bool {
@@ -2471,6 +2482,7 @@ options! {
         "show all expected values in check-cfg diagnostics (default: no)"),
     checksum_hash_algorithm: Option<SourceFileHashAlgorithm> = (None, parse_cargo_src_file_hash, [TRACKED],
         "hash algorithm of source files used to check freshness in cargo (`blake3` or `sha256`)"),
+    cheriot_compartment: Option<String> = (None, parse_cheriot_compartment, [TRACKED], "set the cheriot-compartment name for the current crate (ignored except when targeting riscv32cheriot-unknown-cheriotrtos)"),
     codegen_backend: Option<String> = (None, parse_opt_string, [TRACKED],
         "the backend to use"),
     codegen_emit_retag: Option<CodegenRetagOptions> = (None, parse_codegen_retag_options, [TRACKED],
