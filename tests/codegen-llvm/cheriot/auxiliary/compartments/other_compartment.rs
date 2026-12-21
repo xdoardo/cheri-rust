@@ -4,7 +4,7 @@
 #![no_std]
 #![crate_type = "rlib"]
 
-pub fn compartment_entrypoint() {}
+pub extern "C" fn compartment_entrypoint() {}
 
 pub fn generic_non_entrypoint<T>() {}
 

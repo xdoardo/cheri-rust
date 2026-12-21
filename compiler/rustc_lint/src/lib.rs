@@ -33,6 +33,7 @@ mod async_fn_in_trait;
 mod autorefs;
 pub mod builtin;
 mod c_void_returns;
+mod cheriot_compartment_unsafe_call;
 mod context;
 mod dangling;
 mod default_could_be_derived;
@@ -89,6 +90,7 @@ use async_fn_in_trait::AsyncFnInTrait;
 use autorefs::*;
 use builtin::*;
 use c_void_returns::*;
+use cheriot_compartment_unsafe_call::*;
 use dangling::*;
 use default_could_be_derived::DefaultCouldBeDerived;
 use deref_into_dyn_supertrait::*;
@@ -226,6 +228,7 @@ late_lint_methods!(
             AsmLabels: AsmLabels,
             AsyncClosureUsage: AsyncClosureUsage,
             AsyncFnInTrait: AsyncFnInTrait,
+            CHERIoTCompartmentUnsafeCall: CHERIoTCompartmentUnsafeCall,
             CVoidReturns: CVoidReturns,
             CheckTransmutes: CheckTransmutes,
             DanglingPointers: DanglingPointers,

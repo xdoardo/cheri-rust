@@ -3288,3 +3288,11 @@ pub(crate) struct UnmarkedUncheckedTypeAlias {
     pub sugg: Span,
     pub padding: String,
 }
+
+#[derive(Diagnostic)]
+#[diag(
+    "use of a function from another compartment that may leak code from the other crate in this crate"
+)]
+#[help("remove the call")]
+#[help("or, if known as safe, allow the lint")]
+pub(crate) struct CHERIoTLeakyCrossCompartmentCall;

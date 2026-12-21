@@ -17,9 +17,15 @@ pub fn public() {
     // CHECK: call cheriot_compartmentcallcc addrspace(200) void @_RNvCsbDq5Z07u0pn_17other_compartment22compartment_entrypoint() #4
     other_compartment::compartment_entrypoint();
 
-    // CHECK: call addrspace(200) void @_RINvCsbDq5Z07u0pn_17other_compartment22generic_non_entrypointhECseMnuiGSjwDW_19compartment_imports() #4
-    other_compartment::generic_non_entrypoint::<u8>();
+    #[allow(cheriot_compartment_call_may_leak)]
+    {
+        // CHECK: call addrspace(200) void @_RINvCsbDq5Z07u0pn_17other_compartment22generic_non_entrypointhECseMnuiGSjwDW_19compartment_imports() #4
+        other_compartment::generic_non_entrypoint::<u8>();
+    }
 
-    // CHECK: call addrspace(200) void @_RNvCsbDq5Z07u0pn_17other_compartment21inline_non_entrypointCseMnuiGSjwDW_19compartment_imports() #4
-    other_compartment::inline_non_entrypoint();
+    #[allow(cheriot_compartment_call_may_leak)]
+    {
+        // CHECK: call addrspace(200) void @_RNvCsbDq5Z07u0pn_17other_compartment21inline_non_entrypointCseMnuiGSjwDW_19compartment_imports() #4
+        other_compartment::inline_non_entrypoint();
+    }
 }
