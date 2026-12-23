@@ -1,0 +1,6 @@
+[workspace]
+members = [
+    "./crates/cheriot",
+    "./crates/log",
+    "./crates/my_app"
+]

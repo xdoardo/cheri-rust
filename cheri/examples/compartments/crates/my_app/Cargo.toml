@@ -1,0 +1,8 @@
+[package]
+name = "my_app"
+version = "0.0.0"
+edition = "2024"
+
+[dependencies]
+cheriot = { version = "0.0.0", path = "../cheriot" }
+log = { version = "0.0.0", path = "../log" }
